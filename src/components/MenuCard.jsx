@@ -20,24 +20,24 @@ export default function MenuCard({ item }) {
       className="group flex flex-col overflow-hidden rounded-3xl border-2 border-ink-soft bg-ink-soft transition-colors hover:border-ripple-500"
     >
       {/* Photo, or emoji if the photo is missing */}
-      <div className="grid h-48 place-items-center overflow-hidden bg-butter-100">
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={item.name}
-            loading="lazy"
-            className={`h-full w-full transition-transform duration-500 group-hover:scale-110 ${
-              item.category === 'Drinks'
-                ? 'object-contain p-3 mix-blend-multiply'
-                : 'object-cover'
-            }`}
-          />
-        ) : (
-          <span className="text-7xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-125">
-            {item.emoji}
-          </span>
-        )}
-      </div>
+<div className="relative aspect-4/3 overflow-hidden bg-butter-100">
+  {item.image ? (
+    <img
+      src={item.image}
+      alt={item.name}
+      loading="lazy"
+      className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110 ${
+        item.category === 'Drinks'
+          ? 'object-contain p-4 mix-blend-multiply'
+          : 'object-cover'
+      }`}
+    />
+  ) : (
+    <span className="absolute inset-0 grid place-items-center text-7xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-125">
+      {item.emoji}
+    </span>
+  )}
+</div>
 
       <div className="flex flex-1 flex-col p-5 text-butter-100">
         <p className="text-xs font-semibold uppercase tracking-wider text-ripple-500">

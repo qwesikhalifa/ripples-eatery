@@ -89,8 +89,7 @@ export default function Hero() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 text-center"
-      >
+className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center"      >
         {logo && (
   <motion.img
     variants={fade}
@@ -106,8 +105,7 @@ export default function Hero() {
           Meals & Drinks · Accra
         </motion.p>
 
-        <h1 className="text-6xl font-extrabold leading-none md:text-8xl">
-          <span className="block overflow-hidden pb-2">
+<h1 className="text-[2.5rem] font-extrabold leading-none sm:text-6xl md:text-7xl lg:text-8xl">          <span className="block overflow-hidden pb-2">
             <motion.span variants={rise} className="block">
               Healthy
             </motion.span>

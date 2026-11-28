@@ -1,51 +1,100 @@
-import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+
+const LIFETIME = 200 // how long (ms) each part of the trail stays visible
+const MAX_WIDTH = 1 // thickness of the trail at the mouse
 
 export default function Cursor() {
-  // only on devices with a real mouse
-  const [enabled] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  )
-  const [hovering, setHovering] = useState(false)
-
-  const x = useMotionValue(-100)
-  const y = useMotionValue(-100)
-  const sx = useSpring(x, { stiffness: 500, damping: 40 })
-  const sy = useSpring(y, { stiffness: 500, damping: 40 })
+  const canvasRef = useRef(null)
 
   useEffect(() => {
-    if (!enabled) return
-    const move = (e) => {
-      x.set(e.clientX)
-      y.set(e.clientY)
-    }
-    const over = (e) =>
-      setHovering(!!e.target.closest('a, button, input, textarea, select'))
+    // only on devices with a real mouse, and only if motion is welcome
+    const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!hasMouse || reduceMotion) return
 
-    window.addEventListener('mousemove', move)
-    window.addEventListener('mouseover', over)
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    let points = []
+    let raf = 0
+    let running = false
+
+    // make the canvas fill the screen and stay sharp on high-resolution screens
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1
+      canvas.width = window.innerWidth * dpr
+      canvas.height = window.innerHeight * dpr
+      canvas.style.width = `${window.innerWidth}px`
+      canvas.style.height = `${window.innerHeight}px`
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    resize()
+
+    const draw = (now) => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+
+      // forget points that have faded out
+      points = points.filter((p) => now - p.t < LIFETIME)
+
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+
+      // older segments are thinner and more transparent
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1]
+        const b = points[i]
+        const life = 1 - (now - b.t) / LIFETIME // 1 = brand new, 0 = gone
+
+        ctx.beginPath()
+        ctx.moveTo(a.x, a.y)
+        ctx.lineTo(b.x, b.y)
+
+        // soft orange glow
+        ctx.strokeStyle = `rgba(249, 115, 22, ${life})`
+        ctx.lineWidth = MAX_WIDTH * life
+        ctx.shadowColor = '#f97316'
+        ctx.shadowBlur = 16 * life
+        ctx.stroke()
+
+        // bright yellow core
+        ctx.strokeStyle = `rgba(255, 235, 153, ${life * 0.9})`
+        ctx.lineWidth = MAX_WIDTH * life * 0.35
+        ctx.shadowBlur = 0
+        ctx.stroke()
+      }
+
+      // keep animating only while part of the trail is still visible
+      if (points.length) {
+        raf = requestAnimationFrame(draw)
+      } else {
+        running = false
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      }
+    }
+
+    const onMove = (e) => {
+      points.push({ x: e.clientX, y: e.clientY, t: performance.now() })
+      if (points.length > 200) points.shift()
+
+      if (!running) {
+        running = true
+        raf = requestAnimationFrame(draw)
+      }
+    }
+
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('resize', resize)
     return () => {
-      window.removeEventListener('mousemove', move)
-      window.removeEventListener('mouseover', over)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('resize', resize)
+      cancelAnimationFrame(raf)
     }
-  }, [enabled, x, y])
-
-  if (!enabled) return null
+  }, [])
 
   return (
-    <motion.div
-      style={{ x: sx, y: sy }}
-      className="pointer-events-none fixed left-0 top-0 z-100 -ml-4 -mt-4 hidden md:block"
-    >
-      <motion.div
-        animate={{ scale: hovering ? 2 : 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        className={`h-8 w-8 rounded-full border-2 border-ripple-500 transition-colors ${
-          hovering ? 'bg-ripple-500/30' : ''
-        }`}
-      />
-    </motion.div>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-100"
+    />
   )
 }

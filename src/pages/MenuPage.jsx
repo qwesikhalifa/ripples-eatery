@@ -75,48 +75,49 @@ export default function MenuPage() {
 
       {/* Filters + grid */}
       <section className="bg-ink px-6 pb-24 text-butter-100">
-        {/* Sticky search and tabs */}
-        <div className="sticky top-24 z-40 -mx-6 bg-ink/90 px-6 py-5 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-4">
-            <label className="relative w-full max-w-md">
-              <Search
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-butter-100/50"
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search for a dish..."
-                className="w-full rounded-full border-2 border-ink-soft bg-ink-soft py-3 pl-11 pr-4 text-butter-100 outline-none transition focus:border-ripple-500"
-              />
-            </label>
+       {/* Search (scrolls away normally) */}
+<div className="mx-auto max-w-6xl pt-6">
+  <label className="relative mx-auto block w-full max-w-md">
+    <Search
+      size={18}
+      className="absolute left-4 top-1/2 -translate-y-1/2 text-butter-100/50"
+    />
+    <input
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder="Search for a dish..."
+      className="w-full rounded-full border-2 border-ink-soft bg-ink-soft py-3 pl-11 pr-4 text-butter-100 outline-none transition focus:border-ripple-500"
+    />
+  </label>
+</div>
 
-            <div className="flex flex-wrap justify-center gap-2">
-              {menuCategories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActive(cat)}
-                  className="relative rounded-full px-5 py-2 text-sm font-semibold"
-                >
-                  {active === cat && (
-                    <motion.span
-                      layoutId="menu-page-pill"
-                      className="absolute inset-0 rounded-full bg-ripple-500"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    />
-                  )}
-                  <span
-                    className={`relative z-10 ${
-                      active === cat ? 'text-ink' : 'text-butter-100'
-                    }`}
-                  >
-                    {cat}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+{/* Category tabs: one slim row that sticks to the top */}
+<div className="sticky top-24 z-40 -mx-6 mt-4 bg-ink/90 px-6 py-3 backdrop-blur">
+  <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto scrollbar-none md:flex-wrap md:justify-center md:overflow-visible [&::-webkit-scrollbar]:hidden">
+    {menuCategories.map((cat) => (
+      <button
+        key={cat}
+        onClick={() => setActive(cat)}
+        className="relative shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold"
+      >
+        {active === cat && (
+          <motion.span
+            layoutId="menu-page-pill"
+            className="absolute inset-0 rounded-full bg-ripple-500"
+            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+          />
+        )}
+        <span
+          className={`relative z-10 ${
+            active === cat ? 'text-ink' : 'text-butter-100'
+          }`}
+        >
+          {cat}
+        </span>
+      </button>
+    ))}
+  </div>
+</div>
 
         <div className="mx-auto max-w-6xl">
           <p className="mt-6 text-sm text-butter-100/50">

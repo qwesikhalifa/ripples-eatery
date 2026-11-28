@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  /* ORANGE: main brand color */
+  --color-ripple-50:  #fff7ed;
+  --color-ripple-100: #ffedd5;
+  --color-ripple-200: #fed7aa;
+  --color-ripple-400: #fb923c;
+  --color-ripple-500: #f97316;
+  --color-ripple-600: #ea580c;
+  --color-ripple-900: #7c2d12;
+
+  /* LIGHT YELLOW: backgrounds, cards, highlights */
+  --color-butter-50:  #fffbe6;
+  --color-butter-100: #fff5c2;
+  --color-butter-200: #ffeb99;
+  --color-butter-300: #ffe066;
+
+  /* BLACK: text and dark sections */
+  --color-ink:      #0a0a0a;
+  --color-ink-soft: #1c1917;
+
+  --font-sans: "Poppins", sans-serif;
+}
+
+html {
+  background: var(--color-butter-50);
+  color: var(--color-ink);
+}
+
+section[id] {
+  scroll-margin-top: 4rem;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
